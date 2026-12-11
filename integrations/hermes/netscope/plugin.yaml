@@ -1,0 +1,13 @@
+name: netscope
+version: "0.1.0"
+description: Query locally analyzed NetScope captures and their packet evidence.
+provides_tools:
+  - netscope_list_captures
+  - netscope_get_capture_overview
+  - netscope_list_findings
+  - netscope_explain_finding
+  - netscope_get_host
+  - netscope_query_flows
+  - netscope_get_dns_activity
+  - netscope_get_timeline_window
+  - netscope_generate_report

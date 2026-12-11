@@ -1,6 +1,9 @@
 node_modules/
 dist/
-__pycache__/
-*.pyc
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+data/
 .DS_Store
-.env*
+__pycache__/

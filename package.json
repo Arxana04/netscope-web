@@ -1,24 +1,28 @@
 {
-  "name": "netscope-website",
-  "version": "1.0.0",
+  "name": "netscope",
+  "private": true,
+  "version": "0.1.0",
   "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+  "engines": {
+    "node": ">=24"
   },
-  "dependencies": {
-    "clsx": "^2.1.1",
-    "lucide-react": "^1.71.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "tailwind-merge": "^3.7.0",
-    "three": "^0.187.0"
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "tsc -b shared backend frontend && npm run bundle -w frontend",
+    "typecheck": "tsc -b shared backend frontend",
+    "start": "npm run start -w backend",
+    "fixtures": "node scripts/generate-fixtures.mjs",
+    "test": "npm run typecheck && node --test backend/test/*.test.mjs",
+    "audit:ci": "npm audit --audit-level=moderate",
+    "test:integration": "npm run typecheck && node --test backend/test/api.integration.mjs"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@vitejs/plugin-react": "^6.3.0",
-    "tailwindcss": "^4.3.5",
-    "vite": "^8.3.7"
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
   }
 }

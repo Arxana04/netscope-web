@@ -1,0 +1,11 @@
+{
+  "packets": 17,
+  "bytes": 4043,
+  "first": 1781793120000,
+  "last": 1781793123200,
+  "duration": 3200,
+  "hosts": 5,
+  "flows": 5,
+  "protocols": 4,
+  "findings": 0
+}

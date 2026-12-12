@@ -1,4 +1,4 @@
-export type NetworkPacket = { src: string; dst: string; srcMac?: string; dstMac?: string; ipProtocol?: number; payload: Buffer; arp?: boolean; fragmented?: boolean };
+export type NetworkPacket = { src: string; dst: string; srcMac?: string; dstMac?: string; ipProtocol?: number; hopLimit?: number; payload: Buffer; arp?: boolean; arpIdentity?: boolean; fragmented?: boolean };
 
 export const ipv4Address = (b: Buffer, p: number) => [...b.subarray(p, p + 4)].join('.');
 export const macAddress = (b: Buffer, p: number) => b.subarray(p, p + 6).toString('hex').match(/../g)?.join(':') ?? '';
@@ -21,7 +21,7 @@ export function ipv4(b: Buffer): NetworkPacket | undefined {
   const length = b.readUInt16BE(2);
   if (header < 20 || header > b.length || length < header) return;
   const fragment = b.readUInt16BE(6);
-  return { src: ipv4Address(b, 12), dst: ipv4Address(b, 16), ipProtocol: b[9]!, payload: b.subarray(header, length), fragmented: Boolean(fragment & 0x1fff) };
+  return { src: ipv4Address(b, 12), dst: ipv4Address(b, 16), ipProtocol: b[9]!, hopLimit: b[8], payload: b.subarray(header, length), fragmented: Boolean(fragment & 0x1fff) };
 }
 
 export function ipv6(b: Buffer): NetworkPacket | undefined {
@@ -43,13 +43,15 @@ export function ipv6(b: Buffer): NetworkPacket | undefined {
     at += length;
     if (fragmented) break;
   }
-  return { src: ipv6Address(b, 8), dst: ipv6Address(b, 24), ipProtocol: protocol, payload: b.subarray(at, end), fragmented };
+  return { src: ipv6Address(b, 8), dst: ipv6Address(b, 24), ipProtocol: protocol, hopLimit: b[7], payload: b.subarray(at, end), fragmented };
 }
 
 export function arp(b: Buffer): NetworkPacket | undefined {
   if (b.length < 28 || b.readUInt16BE(0) !== 1 || b.readUInt16BE(2) !== 0x800 || b[4] !== 6 || b[5] !== 4) return;
   const dstMac = macAddress(b, 18);
-  return { src: ipv4Address(b, 14), dst: ipv4Address(b, 24), srcMac: macAddress(b, 8), dstMac: dstMac === '00:00:00:00:00:00' ? undefined : dstMac, payload: b.subarray(28, 28), arp: true };
+  const opcode = b.readUInt16BE(6);
+  return { src: ipv4Address(b, 14), dst: ipv4Address(b, 24), srcMac: macAddress(b, 8), dstMac: dstMac === '00:00:00:00:00:00' ? undefined : dstMac,
+    payload: b.subarray(28, 28), arp: true, arpIdentity: opcode === 1 || opcode === 2 };
 }
 
 export function ethernet(b: Buffer): NetworkPacket | undefined {
@@ -62,7 +64,10 @@ export function ethernet(b: Buffer): NetworkPacket | undefined {
     at += 4;
   }
   const payload = b.subarray(at);
-  if (type === 0x806) return arp(payload);
+  if (type === 0x806) {
+    const packet = arp(payload);
+    return packet && { ...packet, arpIdentity: packet.arpIdentity && packet.srcMac === macAddress(b, 6) };
+  }
   const packet = type === 0x800 ? ipv4(payload) : type === 0x86dd ? ipv6(payload) : undefined;
   return packet && { ...packet, srcMac: macAddress(b, 6), dstMac: macAddress(b, 0) };
 }

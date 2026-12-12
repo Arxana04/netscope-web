@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
 
-export const views = ['overview', 'explorer', 'traffic', 'threats', 'replay', 'comparison', 'reports'] as const;
+export const views = ['overview', 'explorer', 'traffic', 'threats', 'replay', 'comparison', 'reports', 'live'] as const;
 export type View = typeof views[number];
-export type Location = { view: View; capture?: string; host?: string; flow?: string; finding?: string; time?: number; tab?: string; query?: string; comparison?: string };
-const keys = ['capture', 'host', 'flow', 'finding', 'time', 'tab', 'query', 'comparison'] as const;
+export type Location = { view: View; capture?: string; host?: string; flow?: string; finding?: string; time?: number; tab?: string; query?: string; comparison?: string; liveSession?: string };
+const keys = ['capture', 'host', 'flow', 'finding', 'time', 'tab', 'query', 'comparison', 'liveSession'] as const;
 function parse(search: string): Location {
   const params = new URLSearchParams(search);
   const view = views.find(v => v === params.get('view')) ?? 'overview';

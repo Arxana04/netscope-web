@@ -77,3 +77,22 @@ Timeline buckets are aligned to capture start. The server rounds widths up to a 
 | GET `/captures/:id/export.json` | Capture ID | JSON attachment with stored analysis and findings |
 
 [Hermes read-only endpoints and tool schemas](HERMES_TOOLS.md)
+
+## Live monitoring
+
+Live endpoints use the same workspace authentication and ownership checks. JSON mutating requests use `Content-Type: application/json`. Start requires an explicit `consent: true`, a system-reported `interface`, `intervalSeconds` (5–60), `durationMinutes` (1–480), booleans `neighbors`, `packets`, and `gatewayProbes`, and an optional `devices` array of up to 32 IP addresses.
+
+| Method and path | Input | Successful response |
+|---|---|---|
+| GET `/live/settings` | — | Local interfaces, feature availability, and retention days |
+| GET `/live/sessions` | Pagination | This workspace’s retained sessions, newest first |
+| POST `/live/sessions` | Authorized collection settings above | 201 and the running session |
+| GET `/live/sessions/:id` | `minutes` (0 for entire session), optional `end` in Unix milliseconds | Scoped samples, devices, flows, measurements, alerts, events, and source availability |
+| GET `/live/sessions/:id/stream` | Session ID | SSE session updates. Refresh the bounded dashboard when a session update arrives. |
+| POST `/live/sessions/:id/control` | `action` of `pause`, `resume`, or `stop` | Updated session state |
+| POST `/live/sessions/:id/inventory` | `format` of `nmap-xml` or `openwrt-leases`, `authorized: true`, and `content` up to 8,000 characters | Import record and accepted device counts for the selected session |
+| PATCH `/live/sessions/:id/devices/:deviceId` | Optional `label`, `classification`, `notes`. An empty object removes the correction. | Stored session-scoped correction |
+| POST `/live/sessions/:id/ask` | `question`, optional `minutes`, `end`, `offsetMinutes` | Answer with recorded evidence and its time range |
+| GET `/live/sessions/:id/export` | `format`: `html`, `json`, or `csv`. `minutes` and `end` match the dashboard. CSV `category`: `samples`, `devices`, `flows`, or `events`. | Local attachment |
+
+The server returns 400 for invalid parameters or missing consent, 403 for operator-disabled sources, 404 for unowned sessions or unknown interfaces, 409 for a conflicting or ended session, and 422 for unsupported collection platforms. Unavailable sources are reported in `session.sources`, with missing measurements represented as `null` or omitted optional fields. See [the live monitoring guide](LIVE_MONITORING.md) for source coverage and units.

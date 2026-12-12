@@ -9,3 +9,5 @@ Deleting a capture removes its raw file, metadata, analysis documents, local rep
 HTML reports are self-contained and use a nonce-based Content Security Policy. Values are encoded before entering the document and rendered as text. The test suite checks hostile string handling and report script syntax, and rejects attempts to access socket, HTTP, DNS, TLS, or Fetch entry points during engine analysis.
 
 Hermes tools expose scoped JSON. Keep Hermes inference, tool outputs and conversation storage local for offline investigations. Hermes provider configuration determines where agent context is processed.
+
+Live monitoring starts after session-specific authorization. It reads local OS state and can optionally observe packets visible from the selected interface. The live collector saves derived metadata and timestamps and keeps neither raw packets nor payload dumps. Optional ICMP probes are limited to the selected interface’s configured on-link IPv4 gateway. The live assistant queries local stored observations. See [the live monitoring guide](LIVE_MONITORING.md) for source coverage and TTL settings.

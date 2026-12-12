@@ -1,3 +1,3 @@
-# Live discovery
+# Network discovery
 
-Reserved for an opt-in, read-only and rate-limited inventory of authorized networks. A future implementation may combine ARP, mDNS, IPv6 Neighbor Discovery and router client records with JSON and CSV inventory exports. The `ENABLE_LIVE_DISCOVERY` flag accepts only `false` in v1.
+Passive device discovery is part of [live monitoring](../live). The collector reads the neighbor cache for the selected interface and can add evidence from the authorized passive packet stream. See [the monitoring guide](../../../../docs/LIVE_MONITORING.md).

@@ -54,3 +54,25 @@ export async function download(path: string, filename: string) {
   const res = await request(path);
   downloadBlob(await res.blob(), filename);
 }
+
+export async function observe<T>(path: string, signal: AbortSignal, onEvent: (value: T) => void) {
+  const res = await request(path, { signal, headers: { Accept: 'text/event-stream' } });
+  if (!res.body) throw new ApiError(res.status, 'The monitoring stream is unavailable.');
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  try {
+    let buffer = '';
+    while (!signal.aborted) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += value;
+      let next = buffer.indexOf('\n\n');
+      while (next !== -1) {
+        const event = buffer.slice(0, next);
+        buffer = buffer.slice(next + 2);
+        if (event.startsWith('data: ')) onEvent(JSON.parse(event.slice(6)) as T);
+        next = buffer.indexOf('\n\n');
+      }
+      if (buffer.length > 128000) throw new Error('Live update exceeded the stream limit.');
+    }
+  } finally { reader.releaseLock(); }
+}

@@ -1,6 +1,6 @@
 import { ipv4Address, ipv6Address } from './network.js';
 
-function name(bytes: Buffer, start: number) {
+export function dnsName(bytes: Buffer, start: number) {
   const parts: string[] = [];
   let resume = -1;
   let at = start;
@@ -34,17 +34,17 @@ export function dns(payload: Buffer, framed = false) {
   const records = bytes.readUInt16BE(6);
   if (!questions || questions > 32) return;
   let at = 12;
-  const query = name(bytes, at);
+  const query = dnsName(bytes, at);
   if (!query || query.next + 4 > bytes.length) return;
   const type = bytes.readUInt16BE(query.next);
   for (let i = 0; i < questions; i++) {
-    const question = name(bytes, at);
+    const question = dnsName(bytes, at);
     if (!question || question.next + 4 > bytes.length) return;
     at = question.next + 4;
   }
   const answers: string[] = [];
   for (let i = 0; i < Math.min(records, 24); i++) {
-    const record = name(bytes, at);
+    const record = dnsName(bytes, at);
     if (!record || record.next + 10 > bytes.length) return;
     const len = bytes.readUInt16BE(record.next + 8);
     at = record.next + 10;
@@ -53,7 +53,7 @@ export function dns(payload: Buffer, framed = false) {
     if (rr === 1 && len === 4) answers.push(ipv4Address(bytes, at));
     if (rr === 28 && len === 16) answers.push(ipv6Address(bytes, at));
     if (rr === 5 || rr === 12 || rr === 2) {
-      const alias = name(bytes, at);
+      const alias = dnsName(bytes, at);
       if (alias && alias.next <= at + len) answers.push(alias.value);
     }
     at += len;

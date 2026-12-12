@@ -1,4 +1,4 @@
-import { Activity, ChevronDown, ChevronRight, CircleCheck, Database, FileSearch, FileText, GitCompareArrows, LayoutGrid, LogOut, Menu, Network, PlayCircle, Plus, Search, ShieldAlert, ShieldCheck, Trash2, Upload, X } from 'lucide-react';
+import { Activity, ChevronDown, ChevronRight, CircleCheck, Database, FileSearch, FileText, GitCompareArrows, LayoutGrid, LogOut, Menu, Network, PlayCircle, Plus, Radio, Search, ShieldAlert, ShieldCheck, Trash2, Upload, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Capture, Overview as OverviewData, Page } from '@netscope/shared';
@@ -7,6 +7,7 @@ import { Dialog, Empty, Failure, Link, Loading, ViewHeader } from './components/
 import { MetadataDialog, Progress, UploadDialog } from './features/capture-upload';
 import { Comparison } from './features/comparison';
 import { Explorer } from './features/explorer';
+import { Live } from './features/live';
 import { Overview } from './features/overview';
 import { Replay } from './features/replay';
 import { pause, seek, setCapture } from './features/replay/clock';
@@ -18,6 +19,7 @@ import { go, useLocation } from './navigation';
 import type { View } from './navigation';
 
 const navigation = [
+  { heading: 'MONITOR', entries: [{ name: 'Live Monitoring', icon: Radio, view: 'live' }] },
   { heading: 'ANALYZE', entries: [
     { name: 'Overview', icon: LayoutGrid, view: 'overview' },
     { name: 'Network Explorer', icon: Network, view: 'explorer' },
@@ -164,7 +166,8 @@ function Workspace({ maxMb, signOut }: { maxMb: number; signOut?: () => Promise<
   }
 
   let content;
-  if (location.view === 'comparison') content = <Comparison captures={rows} location={location} upload={() => setModal('upload')}/>;
+  if (location.view === 'live') content = <Live location={location}/>;
+  else if (location.view === 'comparison') content = <Comparison captures={rows} location={location} upload={() => setModal('upload')}/>;
   else if (captures.error || direct.error || overview.error || status.error) content = <Failure error={captures.error ?? direct.error ?? overview.error ?? status.error}/>;
   else if (captures.isPending || (preferred && !capture)) content = <Loading/>;
   else if (!capture) content = <><ViewHeader title={viewName(location.view) ?? 'Capture overview'} detail="Upload a capture to start exploring network activity."/>

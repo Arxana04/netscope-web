@@ -1,0 +1,65 @@
+.live-workspace .view-heading { margin-bottom: 16px; }
+.live-workspace > .panel, .live-workspace .live-protocols { margin-bottom: 14px; }
+.live-session-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 9px 13px; padding: 12px 15px; }
+.live-session-bar label, .live-config > label, .live-form-row label { display: grid; align-items: center; gap: 5px; min-width: 0; font-size: 11px; color: var(--muted); }
+.live-session-bar label:first-child { flex: 1 1 230px; }
+.live-session-bar select, .live-session-bar input { width: 100%; min-height: 33px; }
+.live-controls { margin-left: auto; display: flex; align-items: center; gap: 6px; min-height: 33px; }
+.live-state, .live-device-status { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #304863; border-radius: 5px; padding: 4px 6px; color: #adbed5; background: #142137; white-space: nowrap; font-size: 10px; }
+.live-state .dot, .live-device-status .dot { width: 5px; height: 5px; background: currentColor; }
+.live-state.is-running, .live-device-status.is-active { color: #77e6bf; background: #12342f; border-color: #276557; }
+.live-state.is-paused, .live-device-status.is-unreachable { color: #ffcd8c; background: #352b22; border-color: #5c492d; }
+.live-device-status.is-new { color: #87dcff; }
+.live-session-time { display: flex; align-items: center; gap: 6px; color: var(--muted); margin: -5px 0 14px; font-size: 10px; }
+.live-retry { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; padding: 0 12px 0 0; }
+.live-retry button { margin: 6px 0 6px 14px; }
+.live-notice { display: flex; align-items: center; gap: 8px; border: 1px solid #3f5069; padding: 11px; margin-bottom: 12px; color: #c1cfe2; border-radius: 7px; }
+.live-chart { height: 238px; }
+.live-metrics .metric-card strong { font-size: clamp(18px, 2vw, 28px); overflow-wrap: anywhere; white-space: normal; }
+.live-ranking { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 45px; background: transparent; color: var(--ink); text-align: left; border-top: 1px solid var(--border); padding: 7px 13px; font-size: 11px; }
+.live-ranking:hover { background: #14283e; }
+.live-ranking > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.live-ranking > span:last-child { width: 31%; margin-left: 10px; text-align: right; }
+.live-ranking small { margin-top: 3px; display: block; }
+.live-ranking i { display: block; background: #263849; border-radius: 4px; margin-top: 4px; height: 3px; }
+.live-ranking i > span { display: block; height: 100%; background: #4ed9b4; border-radius: 4px; }
+.live-config { padding: 14px; display: grid; gap: 10px; }
+.live-form-row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+.live-config .live-checkbox { display: flex; align-items: flex-start; gap: 8px; padding: 9px 8px; color: var(--text); border: 1px solid var(--border); border-radius: 7px; }
+.live-checkbox input { margin: 2px 0 0; }
+.live-checkbox small { display: block; margin-top: 4px; line-height: 1.4; }
+.live-config .live-consent { background: #13283b; border-color: #355576; line-height: 1.5; }
+.live-block { display: block; }
+.live-disclosure { border-top: 1px solid var(--border); padding: 9px 13px; }
+.live-disclosure summary, .live-scope summary { cursor: pointer; color: #b4dafa; font-weight: 630; font-size: 11px; }
+.live-evidence { background: transparent; display: flex; text-align: left; align-items: center; gap: 6px; padding: 7px 0 3px; flex-wrap: wrap; color: var(--text); font-size: 11px; overflow-wrap: anywhere; }
+.live-event { border-top: 1px solid var(--border); }
+.live-event summary { min-height: 40px; display: flex; align-items: center; flex-wrap: wrap; gap: 7px; cursor: pointer; padding: 7px 13px; font-size: 11px; }
+.live-event summary:hover { background: #172941; }
+.live-event summary > span:nth-of-type(2), .live-event time { color: var(--muted); }
+.live-event time { margin-left: auto; }
+.live-event-detail { padding: 9px 15px 12px; color: var(--text); background: #112137; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.live-event-detail ul, .live-answer ul, .live-scope ul { margin: 6px 0; padding-left: 20px; }
+.live-event-detail h4 { margin-top: 7px; }
+.live-event-links, .live-prompts { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 8px; }
+.live-show-more { margin: 9px 13px; }
+.live-scope { padding: 11px 14px; }
+.live-scope summary { display: flex; align-items: center; gap: 6px; }
+.live-scope ul { color: var(--muted); font-size: 11px; line-height: 1.6; }
+.live-prompts { margin: 0; padding: 4px 14px 11px; }
+.live-question { display: flex; gap: 6px; padding: 0 14px 12px; }
+.live-question input { flex: 1; }
+.live-answer { border-top: 1px solid var(--border); padding: 13px 16px; color: var(--text); line-height: 1.6; font-size: 12px; overflow-wrap: anywhere; }
+@media (max-width: 650px) {
+  .live-session-bar { gap: 8px; padding: 9px; }
+  .live-session-bar label:first-child { flex-basis: 100%; }
+  .live-session-bar label:not(:first-child) { flex: 1; }
+  .live-controls { margin-left: 0; flex-wrap: wrap; }
+  .live-prompts .button { white-space: normal; text-align: left; }
+}
+
+.live-device-name { display: inline-flex; align-items: center; gap: .4rem; }
+.live-intelligence-form { display: grid; gap: .65rem; margin-block: .6rem; max-width: 46rem; }
+.live-intelligence-form label { display: grid; gap: .35rem; }
+.live-intelligence-form .live-inventory-consent { display: flex; gap: .5rem; align-items: start; }
+.live-intelligence-form .button { justify-self: start; }

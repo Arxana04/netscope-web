@@ -1,0 +1,10 @@
+[package]
+name = "netscope-sensor"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+pcap = "=2.5.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

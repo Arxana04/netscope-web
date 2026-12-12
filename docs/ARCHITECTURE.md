@@ -43,3 +43,7 @@ Flow IDs are scoped to a capture. Forward/reverse counts use the first observed 
 The frontend uses TanStack Query for API state. Capture, view, host, flow, finding and seek position are shareable URL parameters. Explorer and Replay use one playback clock. The Canvas 2D topology uses a projected force layout with level-of-detail host clusters. The app initially loads up to 500 hosts and 500 flows by volume, with additional flows for a selected host. Individual hosts and flows are accessible via search. SVG and PNG export use the currently filtered scene.
 
 The capture-local report is deliberately static when opened on disk except for its own filter, expandable findings, and chart tooltips. No external hosting is needed.
+
+## Live collection
+
+The live module uses a session-scoped local collector and the existing Express authentication boundary. OS information and counter reads are independent from opt-in passive packet decoding. The subprocess writes bounded classic PCAP into a pipe. The collector uses the shared PCAP headers, link adapters, protocol decoders, and capture detection rules. Only metadata and aggregates survive packet decoding. Client state updates are triggered by server-sent session events. MongoDB stores bounded checkpoints with expiry and a network-scoped device registry. Startup marks interrupted sessions as historical. [Live monitoring source and storage details](LIVE_MONITORING.md)

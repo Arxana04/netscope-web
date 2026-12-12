@@ -16,7 +16,7 @@ export function layout(hosts: Host[], flows: Flow[], focus: string | undefined, 
   const max = Math.max(1, hosts[0]?.bytes ?? 1);
   for (const [i, host] of hosts.entries()) {
     if (i < limit || host.id === focus) {
-      const node = { id: host.id, label: host.ip, host, count: 1, category: host.category, suspicious: host.suspicious, bytes: host.bytes,
+      const node = { id: host.id, label: host.hostname === 'Gateway' ? `Gateway · ${host.ip}` : host.ip, host, count: 1, category: host.category, suspicious: host.suspicious, bytes: host.bytes,
         size: 10 + 14 * Math.sqrt(host.bytes / max), x: 0, y: 0 };
       nodes.push(node); byHost.set(host.ip, node);
     } else {

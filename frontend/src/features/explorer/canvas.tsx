@@ -44,7 +44,7 @@ function platform(ctx: CanvasRenderingContext2D, node: Device, selected: boolean
     ctx.fillText(node.label, x, y + d + 20);
   }
 }
-function paint(ctx: CanvasRenderingContext2D, scene: Scene, options: { focus?: string; flow?: string; active: ReplayEvent[]; frame: number; zoom: number; motion: boolean; clock: number; speed: number }) {
+function paint(ctx: CanvasRenderingContext2D, scene: Scene, options: { focus?: string; flow?: string; active: ReplayEvent[]; frame: number; zoom: number; motion: boolean; clock: number; speed: number; realLinks?: ReadonlySet<string> }) {
   const { focus, flow, active, frame, zoom, motion, clock, speed } = options;
   const connected = new Set<string>();
   if (focus) for (const edge of scene.edges) {
@@ -62,11 +62,22 @@ function paint(ctx: CanvasRenderingContext2D, scene: Scene, options: { focus?: s
   for (const [i, edge] of scene.edges.entries()) {
     const selected = edge.flows.some(f => f.id === flow);
     const nearby = focus && (edge.a.host?.id === focus || edge.b.host?.id === focus);
-    ctx.globalAlpha = selected || nearby ? 1 : focus ? .13 : .58;
-    ctx.strokeStyle = selected ? '#ffd1a2' : nearby ? '#58d7fb' : '#3a7198';
-    ctx.lineWidth = selected ? 2.5 : nearby ? 1.6 : .9;
+    const visibleNow = options.realLinks && edge.flows.some(f => options.realLinks!.has(f.id));
+    ctx.globalAlpha = selected || nearby || visibleNow ? 1 : focus ? .13 : .58;
+    ctx.strokeStyle = selected ? '#ffd1a2' : visibleNow ? '#55ddad' : nearby ? '#58d7fb' : '#3a7198';
+    ctx.lineWidth = selected ? 2.5 : options.realLinks ? Math.min(3.4, .65 + Math.log10(Math.max(1, edge.bytes)) / 3) : nearby ? 1.6 : .9;
     line(ctx, edge.a, edge.b);
-    if (motion && !focus && i % 3 === 0) {
+    if (options.realLinks && (visibleNow || selected)) {
+      const strongest = edge.flows.reduce((a, b) => a.bytes >= b.bytes ? a : b);
+      const from = strongest.forward >= strongest.reverse ? strongest.src : strongest.dst;
+      const a = scene.byHost.get(from) === edge.a ? edge.a : edge.b;
+      const b = a === edge.a ? edge.b : edge.a;
+      const angle = Math.atan2(b.y - a.y, b.x - a.x);
+      const point = { x: a.x + (b.x - a.x) * .67, y: a.y + (b.y - a.y) * .67 };
+      line(ctx, { x: point.x - 6 * Math.cos(angle - .55), y: point.y - 6 * Math.sin(angle - .55) }, point);
+      line(ctx, { x: point.x - 6 * Math.cos(angle + .55), y: point.y - 6 * Math.sin(angle + .55) }, point);
+    }
+    if (motion && !options.realLinks && !focus && i % 3 === 0) {
       ctx.strokeStyle = '#50d7f7';
       ctx.globalAlpha = .12 + .2 * (.5 + .5 * Math.sin(frame / 650 + i * .92));
       line(ctx, edge.a, edge.b);
@@ -125,7 +136,7 @@ function hitTest(scene: Scene, point: Point, zoom: number): Hit | undefined {
   return result;
 }
 
-export function Canvas({ hosts, flows, focus, flow, events, select, chooseFlow }: { hosts: Host[]; flows: Flow[]; focus?: string; flow?: string; events: ReplayEvent[]; select: (id?: string) => void; chooseFlow: (id: string) => void }) {
+export function Canvas({ hosts, flows, focus, flow, events, select, chooseFlow, realLinks }: { hosts: Host[]; flows: Flow[]; focus?: string; flow?: string; events: ReplayEvent[]; realLinks?: ReadonlySet<string>; select: (id?: string) => void; chooseFlow: (id: string) => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState<Point>({ x: 0, y: 0 });
@@ -169,13 +180,13 @@ export function Canvas({ hosts, flows, focus, flow, events, select, chooseFlow }
         ctx!.scale(scale, scale);
         const clock = snapshot();
         const observed = active.current.filter(p => p.ts !== null && p.ts <= clock.time && p.ts >= clock.time - (clock.playing ? 500 * clock.speed : 220)).slice(-160);
-        paint(ctx!, scene, { focus, flow, active: observed, frame: now, zoom, motion: !reduced.matches, clock: clock.time, speed: clock.speed });
+        paint(ctx!, scene, { focus, flow, active: observed, frame: now, zoom, motion: !reduced.matches, clock: clock.time, speed: clock.speed, realLinks });
       }
-      frame = requestAnimationFrame(draw);
+      if (!realLinks) frame = requestAnimationFrame(draw);
     }
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [scene, focus, flow, zoom, viewport, origin.x, origin.y, scale]);
+  }, [scene, focus, flow, zoom, viewport, origin.x, origin.y, scale, realLinks]);
   const inspect = (event: PointerEvent<HTMLCanvasElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     return hitTest(scene, { x: (event.clientX - rect.left - origin.x) / scale, y: (event.clientY - rect.top - origin.y) / scale }, zoom);
@@ -187,7 +198,7 @@ export function Canvas({ hosts, flows, focus, flow, events, select, chooseFlow }
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.scale(2, 2); ctx.fillStyle = '#091321'; ctx.fillRect(0, 0, world.width, world.height);
-    paint(ctx, scene, { focus, flow, active: [], frame: 0, zoom: 1.55, motion: false, clock: 0, speed: 1 });
+    paint(ctx, scene, { focus, flow, active: [], frame: 0, zoom: 1.55, motion: false, clock: 0, speed: 1, realLinks });
     canvas.toBlob(blob => { if (blob) downloadBlob(blob, 'netscope-topology.png'); });
   }
   return <div className="graph-wrap">
